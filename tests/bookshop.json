@@ -1,0 +1,243 @@
+{
+    "protocol": 1,
+    "types": {
+        "author": {
+            "key": {
+                "name": "id",
+                "type": "integer"
+            },
+            "fields": {
+                "name": {
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "book": {
+            "key": {
+                "name": "id",
+                "type": "integer"
+            },
+            "version": {
+                "name": "revision",
+                "schema": {
+                    "type": "integer"
+                }
+            },
+            "fields": {
+                "author": {
+                    "one": "author"
+                },
+                "cost": {
+                    "schema": {
+                        "type": "string"
+                    },
+                    "hidden": true
+                },
+                "editions": {
+                    "many": "edition"
+                },
+                "price": {
+                    "schema": {
+                        "$ref": "#/$defs/Money"
+                    }
+                },
+                "reviews": {
+                    "many": "review",
+                    "paged": true,
+                    "args": {
+                        "type": "object",
+                        "properties": {
+                            "rating": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "minimum": 1,
+                                "maximum": 5
+                            }
+                        },
+                        "additionalProperties": false
+                    }
+                },
+                "title": {
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "edition": {
+            "key": {
+                "name": "id",
+                "type": "integer"
+            },
+            "fields": {
+                "name": {
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "review": {
+            "key": {
+                "name": "id",
+                "type": "integer"
+            },
+            "fields": {
+                "name": {
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            }
+        }
+    },
+    "reads": {
+        "book": {
+            "returns": "book",
+            "args": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "additionalProperties": false
+            },
+            "keys": {
+                "id": {
+                    "keyOf": "book"
+                }
+            },
+            "key": "id"
+        },
+        "books": {
+            "returns": "book",
+            "list": true,
+            "paged": true,
+            "args": {
+                "type": "object",
+                "properties": {
+                    "genre": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "author": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "keys": {
+                "author": {
+                    "keyOf": "author"
+                }
+            }
+        }
+    },
+    "commands": {
+        "countBooks": {
+            "result": {
+                "type": "integer"
+            }
+        },
+        "createReview": {
+            "args": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "book": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 5000
+                    },
+                    "photo": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "book",
+                    "text"
+                ],
+                "additionalProperties": false
+            },
+            "keys": {
+                "book": {
+                    "keyOf": "book",
+                    "reference": true
+                },
+                "id": {
+                    "newKey": "review"
+                }
+            },
+            "files": [
+                "photo"
+            ]
+        },
+        "renameBook": {
+            "args": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "id",
+                    "title"
+                ],
+                "additionalProperties": false
+            },
+            "keys": {
+                "id": {
+                    "keyOf": "book"
+                }
+            },
+            "replaceable": true,
+            "rejects": {
+                "no_book": "The book is gone.",
+                "title_taken": "There is such a title already."
+            }
+        }
+    },
+    "limits": {
+        "page": 200,
+        "commands": 100,
+        "retentionDays": 30
+    },
+    "$defs": {
+        "Money": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "integer"
+                },
+                "currency": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "amount",
+                "currency"
+            ]
+        }
+    }
+}
