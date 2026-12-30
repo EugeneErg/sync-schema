@@ -93,6 +93,10 @@ An empty list means that a front made for the old version goes on working. What 
 
 JSON Schemas are compared by what they allow, and not by their text: `$ref`, `anyOf`, `enum`, types, bounds, items and fields are understood. A keyword that is not understood must stay the same. So the comparison may call a harmless change a break, for example when a `pattern` is written in another way.
 
+## What is promised
+
+Only a major version changes the classes without `@internal`: their methods and the names of the parameters, and what the same document is written as. A class of a document may get new parameters at the end, all with defaults: give them by their names. `Gives` and `KeyType` get no new cases, and the kinds of a `Field` are the three there are. `Compatibility` may learn to see more breaks and more harmless changes. The texts of the problems may change.
+
 ## License
 
 MIT

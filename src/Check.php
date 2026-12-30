@@ -9,7 +9,11 @@ use stdClass;
 /** Tells what does not agree inside a document. {@see Reader} asks it by itself; ask it for a document you have put together. */
 final class Check
 {
-    /** The keywords that say nothing of the value itself. */
+    /**
+     * The keywords that say nothing of the value itself.
+     *
+     * @internal
+     */
     public const array NOTES = ['title' => 1, 'description' => 1, 'default' => 1, 'examples' => 1, 'deprecated' => 1, '$comment' => 1];
 
     /** @var list<Problem> */
